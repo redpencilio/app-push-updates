@@ -37,7 +37,10 @@
   :mu "http://mu.semte.ch/vocabularies/core/"
   :session "http://mu.semte.ch/vocabularies/session/"
   :ext "http://mu.semte.ch/vocabularies/ext/"
+  :service "http://services.semantic.works/"
   ;; Custom prefix URIs here, prefix casing is ignored
+  :push "http://mu.semte.ch/vocabularies/push/"
+  :rdf "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
   )
 
 
@@ -54,6 +57,20 @@
   (_ -> _)) ; public allows ANY TYPE -> ANY PREDICATE in the direction
             ; of the arrow
 
+(define-graph tab-ids ("http://mu.semte.ch/graphs/tab-ids" :sparql nil)
+  ("push:Tab"
+    -> "push:session"
+    -> "mu:uuid"
+    -> "rdf:type"
+    -> "rdf:label"))
+
+(define-graph push-updates ("http://mu.semte.ch/graphs/push-updates")
+  ("push:Update"
+    -> "push:target"
+    -> "push:message"
+    -> "push:channel"
+    -> "rdf:type"))
+
 ;; Example:
 ;; (define-graph company ("http://mu.semte.ch/graphs/companies/")
 ;;   ("foaf:OnlineAccount"
@@ -69,9 +86,18 @@
 
 (supply-allowed-group "public")
 
-(grant (read write)
+(grant (read)
        :to-graph public
        :for-allowed-group "public")
+
+(grant (write)
+       :to push-updates
+       :for "public")
+
+(with-scope "service:polling-push-updates"
+            (grant (write)
+                   :to tab-ids
+                   :for "public"))
 
 ;; example:
 
