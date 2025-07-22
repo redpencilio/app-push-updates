@@ -1,6 +1,21 @@
 export default [
   {
     match: {
+      subject: { }
+    },
+    callback: {
+      url: "http://resource/.mu/delta",
+      method: "POST"
+    },
+    options: {
+      resourceFormat: "v0.0.1",
+      gracePeriod: 250,
+      ignoreFromSelf: true,
+      foldEffectiveChanges: true
+    }
+  },
+  {
+    match: {
       // we expect the full body to be sent in this case
       object: { value: "http://mu.semte.ch/vocabularies/push/Update" },
     },

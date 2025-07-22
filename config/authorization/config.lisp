@@ -41,6 +41,7 @@
   ;; Custom prefix URIs here, prefix casing is ignored
   :push "http://mu.semte.ch/vocabularies/push/"
   :rdf "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  :dct "http://purl.org/dc/terms/"
   )
 
 
@@ -56,6 +57,21 @@
 (define-graph public ("http://mu.semte.ch/graphs/public")
   (_ -> _)) ; public allows ANY TYPE -> ANY PREDICATE in the direction
             ; of the arrow
+
+(define-graph messages ("http://mu.semte.ch/graphs/messages")
+  ("ext:Message"
+   -> "rdf:type"
+   -> "mu:uuid"
+   -> "ext:sender"
+   -> "ext:content"
+   -> "ext:sentAt"))
+
+(define-graph tasks ("http://mu.semte.ch/graphs/tasks")
+  ("ext:Task"
+   -> "rdf:type"
+   -> "mu:uuid"
+   -> "dct:title"
+   -> "ext:status"))
 
 (define-graph tab-ids ("http://mu.semte.ch/graphs/tab-ids" :sparql nil)
   ("push:Tab"
@@ -89,6 +105,10 @@
 (grant (read)
        :to-graph public
        :for-allowed-group "public")
+
+(grant (read write)
+       :to (messages tasks)
+       :for "public")
 
 (grant (write)
        :to push-updates

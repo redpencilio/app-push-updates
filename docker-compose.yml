@@ -23,6 +23,13 @@ services:
     logging: *default-logging
 
   # Your extra services here
+  cache:
+    image: semtech/mu-cache:2.0.2
+    labels:
+      - "logging=true"
+    logging: *default-logging
+    links:
+      - resource:backend
   resource:
     image: semtech/mu-cl-resources:1.26.0
     volumes:

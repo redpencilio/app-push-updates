@@ -22,5 +22,21 @@
 ;;   :resource-base (s-url "http://webcat.tmp.semte.ch/datasets/")
 ;;   :on-path "datasets")
 
+(define-resource message ()
+  :class (s-prefix "ext:Message")
+  :properties `((:sender :string ,(s-prefix "ext:sender"))
+                (:content :string ,(s-prefix "ext:content"))
+                (:sent-at :datetime ,(s-prefix "ext:sentAt")))
+  :resource-base (s-url "http://mu.semte.ch/messages/")
+  :on-path "messages")
+
+(define-resource task ()
+  :class (s-prefix "ext:Task")
+  :properties `((:title :string ,(s-prefix "dct:title"))
+                (:status :string ,(s-prefix "ext:status")))
+  :features '(include-uri)
+  :resource-base (s-url "http://mu.semte.ch/tasks/")
+  :on-path "tasks")
+
 ;; reading in the domain.json
 (read-domain-file "domain.json")

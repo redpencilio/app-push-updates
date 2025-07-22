@@ -25,6 +25,14 @@ defmodule Dispatcher do
     Proxy.forward conn, path, "http://polling-push-update/"
   end
 
+  match "/messages/*path", @json do
+    Proxy.forward conn, path, "http://cache/messages/"
+  end
+
+  match "/tasks/*path", @json do
+    Proxy.forward conn, path, "http://cache/tasks/"
+  end
+
   match "/*_", %{ layer: :not_found } do
     send_resp( conn, 404, "Route not found.  See config/dispatcher.ex" )
   end
