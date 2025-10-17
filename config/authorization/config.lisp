@@ -9,11 +9,11 @@
 ;;;;;;;;;;;;;;;;;
 ;;; configuration
 (in-package :client)
-(setf *log-sparql-query-roundtrip* nil) ; change nil to t for logging requests to virtuoso (and the response)
+(setf *log-sparql-query-roundtrip* t) ; change nil to t for logging requests to virtuoso (and the response)
 (setf *backend* "http://triplestore:8890/sparql")
 
 (in-package :server)
-(setf *log-incoming-requests-p* nil) ; change nil to t for logging all incoming requests
+(setf *log-incoming-requests-p* t) ; change nil to t for logging all incoming requests
 
 ;;;;;;;;;;;;;;;;
 ;;; prefix types
@@ -41,6 +41,7 @@
   ;; Custom prefix URIs here, prefix casing is ignored
   :push "http://mu.semte.ch/vocabularies/push/"
   :rdf "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  :cache "http://mu.semte.ch/vocabularies/cache/"
   :dct "http://purl.org/dc/terms/"
   )
 
@@ -75,27 +76,25 @@
 
 (define-graph tab-ids ("http://mu.semte.ch/graphs/tab-ids" :sparql nil)
   ("push:Tab"
-    -> "push:session"
-    -> "mu:uuid"
-    -> "rdf:type"
-    -> "rdf:label"))
+   -> "push:session"
+   -> "mu:uuid"
+   -> "rdf:type"
+   -> "rdf:label"))
 
 (define-graph push-updates ("http://mu.semte.ch/graphs/push-updates")
   ("push:Update"
     -> "push:target"
     -> "push:message"
     -> "push:channel"
+    -> "mu:uuid"
     -> "rdf:type"))
 
-;; Example:
-;; (define-graph company ("http://mu.semte.ch/graphs/companies/")
-;;   ("foaf:OnlineAccount"
-;;    -> "foaf:accountName"
-;;    -> "foaf:accountServiceHomepage")
-;;   ("foaf:Group"
-;;    -> "foaf:name"
-;;    -> "foaf:member"))
-
+(define-graph cache-clears ("http://mu.semte.ch/graphs/cache-clears")
+  ("cache:Clear"
+   -> "mu:uuid"
+   -> "rdf:type"
+   -> "cache:path"
+   -> "cache:allowedGroups"))
 
 ;;;;;;;;;;;;;
 ;; User roles
@@ -115,9 +114,19 @@
        :for "public")
 
 (with-scope "service:polling-push-updates"
-            (grant (write)
-                   :to tab-ids
-                   :for "public"))
+  (grant (write)
+         :to tab-ids
+         :for "public"))
+
+(with-scope "service:cache"
+  (grant (write)
+         :to cache-clears
+         :for "public"))
+
+(with-scope "service:cache-monitor"
+  (grant (write)
+         :to push-updates
+         :for "public"))
 
 ;; example:
 
@@ -131,3 +140,5 @@
 ;; (grant (read write)
 ;;        :to company
 ;;        :for "company")
+
+

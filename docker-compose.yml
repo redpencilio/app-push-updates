@@ -6,6 +6,7 @@ x-logging:
     max-file: "3"
 
 services:
+  # Early in the chain
   identifier:
     image: semtech/mu-identifier:1.10.3
     environment:
@@ -23,17 +24,47 @@ services:
     logging: *default-logging
 
   # Your extra services here
+  frontend:
+    image: redpencil/frontend-push-updates
+    labels:
+      - "logging=true"
+    logging: *default-logging
+
+  polling-push-update:
+    image: semtech/polling-push-updates
+    environment:
+      DEFAULT_MU_AUTH_SCOPE: "http://services.semantic.works/polling-push-updates"
+    labels:
+      - "logging=true"
+
+  resource:
+    image: semtech/mu-cl-resources:1.26.0
+    volumes:
+      - ./config/resources:/config
+    labels:
+      - "logging=true"
+    logging: *default-logging
   cache:
-    image: semtech/mu-cache:2.0.2
+    image: semtech/mu-cache:feature-notify-on-cache-clear
+    environment:
+      CACHE_CLEAR_NOTIFY_PATH_REGEX: "^/messages\\?sort="
     labels:
       - "logging=true"
     logging: *default-logging
     links:
       - resource:backend
-  resource:
-    image: semtech/mu-cl-resources:1.26.0
-    volumes:
-      - ./config/resources:/config
+  push-update-cache-monitor:
+    image: redpencil/push-update-cache-monitor
+    environment:
+      DEFAULT_MU_AUTH_SCOPE: "http://services.semantic.works/cache-monitor"
+    labels:
+      - "logging=true"
+    logging: *default-logging
+
+  push-update-resource-monitor:
+    image: redpencil/push-update-resource-monitor
+    environment:
+      DEFAULT_MU_AUTH_SCOPE: "http://services.semantic.works/cache-monitor"
     labels:
       - "logging=true"
     logging: *default-logging
@@ -50,6 +81,8 @@ services:
       - "logging=true"
     logging: *default-logging
 
+
+  # Database services
   delta-notifier:
     image: semtech/mu-delta-notifier:0.4.0
     volumes:
@@ -59,7 +92,7 @@ services:
     logging: *default-logging
 
   database:
-    image: semtech/sparql-parser:feature-various-data-writers
+    image: semtech/sparql-parser:0.0.15
     volumes:
       - ./config/authorization/:/config/
       - ./data/authorization/:/data/
